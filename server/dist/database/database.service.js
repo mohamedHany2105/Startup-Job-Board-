@@ -5,15 +5,37 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabaseService = void 0;
 const common_1 = require("@nestjs/common");
 const pg_1 = require("pg");
 let DatabaseService = class DatabaseService {
-    pool = new pg_1.Pool({
-        connectionString: process.env.DATABASE_URL,
-        ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
-    });
+    pool;
+    constructor() {
+        const connectionString = process.env.DATABASE_URL;
+        if (!connectionString) {
+            throw new Error('DATABASE_URL is required. Set it in server/.env before starting the server.');
+        }
+        let databaseUrl;
+        try {
+            databaseUrl = new URL(connectionString);
+        }
+        catch {
+            throw new Error('DATABASE_URL must be a valid PostgreSQL connection URL.');
+        }
+        if (!['postgres:', 'postgresql:'].includes(databaseUrl.protocol) ||
+            !databaseUrl.username ||
+            !databaseUrl.password) {
+            throw new Error('DATABASE_URL must include a PostgreSQL username and password.');
+        }
+        this.pool = new pg_1.Pool({
+            connectionString,
+            ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+        });
+    }
     query(text, values = []) {
         return this.pool.query(text, values);
     }
@@ -23,6 +45,7 @@ let DatabaseService = class DatabaseService {
 };
 exports.DatabaseService = DatabaseService;
 exports.DatabaseService = DatabaseService = __decorate([
-    (0, common_1.Injectable)()
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [])
 ], DatabaseService);
 //# sourceMappingURL=database.service.js.map

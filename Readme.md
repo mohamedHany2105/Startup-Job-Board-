@@ -8,6 +8,8 @@ npm run dev
 
 ## to run the server
 npm install
+copy .env.example .env
+# set DATABASE_URL in .env to your PostgreSQL username, password, host, port, and database
 npm run db:setup
 npm run db:seed
 npm run start:dev
